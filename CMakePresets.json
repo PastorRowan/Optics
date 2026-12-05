@@ -1,0 +1,23 @@
+
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "clang64",
+            "displayName": "Clang 64-bit",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/clang64",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "clang64",
+            "configurePreset": "clang64"
+        }
+    ]
+}

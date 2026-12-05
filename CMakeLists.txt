@@ -1,0 +1,42 @@
+
+cmake_minimum_required(VERSION 3.15.0 FATAL_ERROR)
+
+project(Optic LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_subdirectory(packages/FLTK)
+
+set(INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
+set(HEADERS
+    # "${INCLUDE_DIR}/example.h"
+)
+
+set(SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
+set(SOURCES
+    # "${SRC_DIR}/example.cpp"
+)
+
+# Executable
+add_executable(Optics
+    "${CMAKE_SOURCE_DIR}/main.cpp"
+    ${SOURCES}
+)
+
+target_include_directories(Optics PRIVATE
+    "${INCLUDE_DIR}"
+)
+
+# Link dependencies
+target_link_libraries(Optics PRIVATE
+    fltk
+)
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+message(STATUS "SOURCE DIR: ${CMAKE_SOURCE_DIR}")
+message(STATUS "CURRENT SOURCE DIR: ${CMAKE_CURRENT_SOURCE_DIR}")
+message(STATUS "BINARY DIR: ${CMAKE_BINARY_DIR}")
+message(STATUS "CURRENT BINARY DIR: ${CMAKE_CURRENT_BINARY_DIR}")
+message(STATUS "")
