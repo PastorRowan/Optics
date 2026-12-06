@@ -17,7 +17,8 @@
     "buildPresets": [
         {
             "name": "clang64",
-            "configurePreset": "clang64"
+            "configurePreset": "clang64",
+            "jobs": 0
         }
     ]
 }

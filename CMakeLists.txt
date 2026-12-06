@@ -3,19 +3,29 @@ cmake_minimum_required(VERSION 3.15.0 FATAL_ERROR)
 
 project(Optic LANGUAGES C CXX)
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_subdirectory(packages/FLTK)
 
 set(INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set(HEADERS
-    # "${INCLUDE_DIR}/example.h"
+    "${INCLUDE_DIR}/components/Editor.h"
+    "${INCLUDE_DIR}/components/Header.h"
+    "${INCLUDE_DIR}/components/SideBar.h"
+    "${INCLUDE_DIR}/components/StatusBar.h"
+    "${INCLUDE_DIR}/components/Workspace.h"
+    "${INCLUDE_DIR}/MainWindow.h"
 )
 
 set(SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
 set(SOURCES
-    # "${SRC_DIR}/example.cpp"
+    "${SRC_DIR}/components/Editor.cpp"
+    "${SRC_DIR}/components/Header.cpp"
+    "${SRC_DIR}/components/SideBar.cpp"
+    "${SRC_DIR}/components/StatusBar.cpp"
+    "${SRC_DIR}/components/Workspace.cpp"
+    "${SRC_DIR}/MainWindow.cpp"
 )
 
 # Executable
