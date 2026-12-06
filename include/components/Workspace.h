@@ -2,7 +2,7 @@
 #pragma once
 
 class SideBar;
-class Editor;
+class CodeWorkspace;
 
 #include <FL/Fl_Tile.H>
 
@@ -11,7 +11,7 @@ class Workspace : public Fl_Tile {
     private:
 
         SideBar* sideBar = nullptr;
-        Editor* editor = nullptr;
+        CodeWorkspace* codeWorkspace = nullptr;
 
     protected:
 

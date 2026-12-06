@@ -1,7 +1,7 @@
 
 #include "components/Workspace.h"
 #include "components/SideBar.h"
-#include "components/Editor.h"
+#include "components/CodeWorkspace.h"
 
 Workspace::Workspace(int x, int y, int w, int h): Fl_Tile(x, y, w, h) {
 
@@ -18,7 +18,7 @@ Workspace::Workspace(int x, int y, int w, int h): Fl_Tile(x, y, w, h) {
         h
     );
 
-    editor = new Editor(
+    codeWorkspace = new CodeWorkspace(
         sideBar->w(),
         y,
         w - sideBar->w(),

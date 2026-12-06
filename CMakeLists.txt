@@ -7,10 +7,12 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_subdirectory(packages/FLTK)
+add_subdirectory(packages/tree-sitter)
 
 set(INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set(HEADERS
-    "${INCLUDE_DIR}/components/Editor.h"
+    "${INCLUDE_DIR}/components/CodeEditor.h"
+    "${INCLUDE_DIR}/components/CodeWorkspace.h"
     "${INCLUDE_DIR}/components/Header.h"
     "${INCLUDE_DIR}/components/SideBar.h"
     "${INCLUDE_DIR}/components/StatusBar.h"
@@ -20,7 +22,8 @@ set(HEADERS
 
 set(SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
 set(SOURCES
-    "${SRC_DIR}/components/Editor.cpp"
+    "${SRC_DIR}/components/CodeEditor.cpp"
+    "${SRC_DIR}/components/CodeWorkspace.cpp"
     "${SRC_DIR}/components/Header.cpp"
     "${SRC_DIR}/components/SideBar.cpp"
     "${SRC_DIR}/components/StatusBar.cpp"
@@ -41,6 +44,7 @@ target_include_directories(Optics PRIVATE
 # Link dependencies
 target_link_libraries(Optics PRIVATE
     fltk
+    tree-sitter
 )
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
