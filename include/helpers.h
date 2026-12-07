@@ -1,12 +1,15 @@
 
 #pragma once
 
+#include <cstddef>
+
 class Fl_Widget;
 class Fl_Flex;
-
-#include <concepts>
+class TSPoint;
 
 namespace helpers {
+
+    /*
 
     template <typename T>
     concept FlWidget = std::derived_from<T, Fl_Widget>;
@@ -21,6 +24,8 @@ namespace helpers {
 
     void flexVerticalHelper(Fl_Flex* flex);
 
+    */
+
     int parentx();
 
     int parenty();
@@ -28,5 +33,11 @@ namespace helpers {
     int parentw();
 
     int parenth();
+
+    TSPoint advancePoint(
+        TSPoint point,
+        const char* text,
+        std::size_t length
+    );
 
 };

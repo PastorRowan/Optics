@@ -3,11 +3,29 @@ cmake_minimum_required(VERSION 3.15.0 FATAL_ERROR)
 
 project(Optic LANGUAGES C CXX)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+set(BUILD_SHARED_LIBS OFF)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_subdirectory(packages/FLTK)
-add_subdirectory(packages/tree-sitter)
+set(EXTERNAL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external")
+
+add_subdirectory("${EXTERNAL_DIR}/FLTK")
+add_subdirectory("${EXTERNAL_DIR}/tree-sitter")
+add_library(tree-sitter-cpp STATIC
+    "${EXTERNAL_DIR}/tree-sitter-cpp/src/parser.c"
+    "${EXTERNAL_DIR}/tree-sitter-cpp/src/scanner.c"
+)
+
+target_include_directories(tree-sitter-cpp PUBLIC
+    "${EXTERNAL_DIR}/tree-sitter-cpp/src"
+    "${EXTERNAL_DIR}/tree-sitter-cpp/src/tree_sitter"
+)
 
 set(INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set(HEADERS
@@ -17,6 +35,7 @@ set(HEADERS
     "${INCLUDE_DIR}/components/SideBar.h"
     "${INCLUDE_DIR}/components/StatusBar.h"
     "${INCLUDE_DIR}/components/Workspace.h"
+    "${INCLUDE_DIR}/helpers.h"
     "${INCLUDE_DIR}/MainWindow.h"
 )
 
@@ -28,15 +47,17 @@ set(SOURCES
     "${SRC_DIR}/components/SideBar.cpp"
     "${SRC_DIR}/components/StatusBar.cpp"
     "${SRC_DIR}/components/Workspace.cpp"
+    "${SRC_DIR}/helpers.cpp"
     "${SRC_DIR}/MainWindow.cpp"
 )
 
 # Executable
 add_executable(Optics
-    "${CMAKE_SOURCE_DIR}/main.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp"
     ${SOURCES}
 )
 
+# Include
 target_include_directories(Optics PRIVATE
     "${INCLUDE_DIR}"
 )
@@ -45,9 +66,8 @@ target_include_directories(Optics PRIVATE
 target_link_libraries(Optics PRIVATE
     fltk
     tree-sitter
+    tree-sitter-cpp
 )
-
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 message(STATUS "SOURCE DIR: ${CMAKE_SOURCE_DIR}")
 message(STATUS "CURRENT SOURCE DIR: ${CMAKE_CURRENT_SOURCE_DIR}")

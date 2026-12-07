@@ -1,13 +1,15 @@
 
 #include "helpers.h"
 
-#include <Fl/Fl_Widget.H>
+#include <FL/Fl_Widget.H>
+#include <FL/Fl_Group.H>
 #include <FL/Fl_Flex.H>
+#include <tree_sitter/api.h>
 
-#include <concepts>
 #include <stdexcept>
 #include <iostream>
 
+/*
 template <helpers::FlWidget T>
 Fl_Widget* helpers::flexHorizontalWidgetHelper(int w) {
     T* widget = new T(0, 0, w, 0);
@@ -86,6 +88,7 @@ void helpers::flexVerticalHelper(Fl_Flex* flex) {
         ;
     };
 };
+*/
 
 int helpers::parentx() {
     Fl_Group* parent = Fl_Group::current();
@@ -117,4 +120,20 @@ int helpers::parenth() {
         throw std::logic_error("Cannot get parent height: no current FLTK group.");
     };
     return parent->h();
+};
+
+TSPoint helpers::advancePoint(
+    TSPoint point,
+    const char* text,
+    std::size_t length
+) {
+    for (size_t i = 0; i < length; ++i) {
+        if (text[i] == '\n') {
+            ++point.row;
+            point.column = 0;
+        } else {
+            ++point.column;
+        };
+    };
+    return point;
 };
