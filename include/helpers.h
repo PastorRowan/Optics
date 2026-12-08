@@ -2,7 +2,7 @@
 #pragma once
 
 #include <cstddef>
-
+#include <FL/Enumerations.H>
 class Fl_Widget;
 class Fl_Flex;
 class TSPoint;
@@ -25,6 +25,8 @@ namespace helpers {
     void flexVerticalHelper(Fl_Flex* flex);
 
     */
+
+    Fl_Color parseFlColor(const char* hex);
 
     int parentx();
 

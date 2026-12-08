@@ -35,6 +35,8 @@ set(HEADERS
     "${INCLUDE_DIR}/components/SideBar.h"
     "${INCLUDE_DIR}/components/StatusBar.h"
     "${INCLUDE_DIR}/components/Workspace.h"
+    "${INCLUDE_DIR}/languages/CppLanguageConfig.h"
+    "${INCLUDE_DIR}/languages/LanguageConfig.h"
     "${INCLUDE_DIR}/helpers.h"
     "${INCLUDE_DIR}/MainWindow.h"
 )
@@ -47,6 +49,8 @@ set(SOURCES
     "${SRC_DIR}/components/SideBar.cpp"
     "${SRC_DIR}/components/StatusBar.cpp"
     "${SRC_DIR}/components/Workspace.cpp"
+    "${SRC_DIR}/languages/CppLanguageConfig.cpp"
+    "${SRC_DIR}/languages/LanguageConfig.cpp"
     "${SRC_DIR}/helpers.cpp"
     "${SRC_DIR}/MainWindow.cpp"
 )

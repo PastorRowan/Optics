@@ -1,6 +1,7 @@
 
 #include "components/CodeWorkspace.h"
 #include "components/CodeEditor.h"
+#include "languages/CPP_LANGUAGE_CONFIG.h"
 
 #include <FL/Fl_Tabs.H>
 #include <FL/Fl_Box.H>
@@ -40,7 +41,8 @@ CodeWorkspace::CodeWorkspace(int x, int y, int w, int h): Fl_Flex(x, y, w, h) {
         0,
         0,
         w,
-        0
+        0,
+        CPP_LANGUAGE_CONFIG
     );
     resizable(codeEditor);
 

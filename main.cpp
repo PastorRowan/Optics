@@ -1,6 +1,9 @@
 
 #include "MainWindow.h"
 
+template <typename T>
+
+
 int main(int argc, char **argv) {
 
     Fl::background(25, 25, 25);

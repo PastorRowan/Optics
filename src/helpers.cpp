@@ -1,6 +1,8 @@
 
 #include "helpers.h"
 
+#include <FL/platform.H>
+#include <FL/fl_draw.H>
 #include <FL/Fl_Widget.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Flex.H>
@@ -89,6 +91,13 @@ void helpers::flexVerticalHelper(Fl_Flex* flex) {
     };
 };
 */
+
+Fl_Color helpers::parseFlColor(const char* hex) {
+    uchar r, g, b;
+    if (!fl_parse_color(hex, r, g, b))
+        return FL_BLACK;
+    return fl_rgb_color(r, g, b);
+};
 
 int helpers::parentx() {
     Fl_Group* parent = Fl_Group::current();
