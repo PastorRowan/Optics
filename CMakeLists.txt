@@ -10,13 +10,14 @@ set(BUILD_SHARED_LIBS OFF)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(EXTERNAL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external")
 
 add_subdirectory("${EXTERNAL_DIR}/FLTK")
 add_subdirectory("${EXTERNAL_DIR}/tree-sitter")
+add_subdirectory("${EXTERNAL_DIR}/DJson")
 add_library(tree-sitter-cpp STATIC
     "${EXTERNAL_DIR}/tree-sitter-cpp/src/parser.c"
     "${EXTERNAL_DIR}/tree-sitter-cpp/src/scanner.c"
@@ -35,8 +36,8 @@ set(HEADERS
     "${INCLUDE_DIR}/components/SideBar.h"
     "${INCLUDE_DIR}/components/StatusBar.h"
     "${INCLUDE_DIR}/components/Workspace.h"
-    "${INCLUDE_DIR}/languages/CppLanguageConfig.h"
-    "${INCLUDE_DIR}/languages/LanguageConfig.h"
+    "${INCLUDE_DIR}/languages/CppLanguageJson.h"
+    "${INCLUDE_DIR}/languages/Language.h"
     "${INCLUDE_DIR}/helpers.h"
     "${INCLUDE_DIR}/MainWindow.h"
 )
@@ -49,8 +50,8 @@ set(SOURCES
     "${SRC_DIR}/components/SideBar.cpp"
     "${SRC_DIR}/components/StatusBar.cpp"
     "${SRC_DIR}/components/Workspace.cpp"
-    "${SRC_DIR}/languages/CppLanguageConfig.cpp"
-    "${SRC_DIR}/languages/LanguageConfig.cpp"
+    "${SRC_DIR}/languages/CppLanguageJson.cpp"
+    "${SRC_DIR}/languages/Language.cpp"
     "${SRC_DIR}/helpers.cpp"
     "${SRC_DIR}/MainWindow.cpp"
 )
@@ -68,6 +69,7 @@ target_include_directories(Optics PRIVATE
 
 # Link dependencies
 target_link_libraries(Optics PRIVATE
+    DJson
     fltk
     tree-sitter
     tree-sitter-cpp

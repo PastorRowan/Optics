@@ -1,5 +1,5 @@
 
-#include "languages/CppLanguageConfig.h"
+#include "languages/CppLanguage.h"
 #include "helpers.h"
 
 // #569CD6
@@ -20,25 +20,24 @@ enum StyleType : char {
 const Fl_Text_Display::Style_Table_Entry CPP_STYLE_TABLE[] = {
 
     // A – DEFAULT          #D4D4D4
-    LanguageConfig::createStyle({ .color = fl_rgb_color(212, 212, 212) }),
+    Language::createStyle({ .color = fl_rgb_color(212, 212, 212) }),
 
     // B – DARK BLUE
-    LanguageConfig::createStyle({ .color = helpers::parseFlColor("#569cd6") }),
+    Language::createStyle({ .color = helpers::parseFlColor("#569cd6") }),
 
     // C - TURQOISE
-    LanguageConfig::createStyle({ .color = helpers::parseFlColor("#79C0FF") }),
+    Language::createStyle({ .color = helpers::parseFlColor("#79C0FF") }),
 
     // D - GREEN
-    LanguageConfig::createStyle({ .color = helpers::parseFlColor("#4EC9B0") }),
+    Language::createStyle({ .color = helpers::parseFlColor("#4EC9B0") }),
 
     // E - GREY
-    LanguageConfig::createStyle({ .color = helpers::parseFlColor("#D2A8FF") }),
+    Language::createStyle({ .color = helpers::parseFlColor("#D2A8FF") }),
 
 };
 
-const LanguageConfig CPP_LANGUAGE_CONFIG(
+const Language CPP_LANGUAGE_CONFIG(
     tree_sitter_cpp(),
-
     {
         // Keywords
         { "keyword.control", DARK_BLUE },
