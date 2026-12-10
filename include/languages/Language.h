@@ -17,7 +17,7 @@
 
 class Language {
 
-    private:
+    public:
 
         typedef const TSLanguage* TreeSitterLanguage;
         typedef std::unique_ptr<TSParser, decltype(&ts_parser_delete)> Parser;
@@ -29,8 +29,8 @@ class Language {
         typedef std::unordered_map<CaptureName, char> CaptureStyles;
 
         typedef Fl_Text_Display::Style_Table_Entry Style;
-        typedef const Style* StyleTable;
-        typedef std::size_t NumberOfStyles;
+
+    private:
 
         TreeSitterLanguage treeSitterLanguage;
         Parser parser;
@@ -40,8 +40,7 @@ class Language {
         CaptureStyles captureStyles;
         std::vector<char> queryCaptureStyles;
 
-        StyleTable styleTable;
-        NumberOfStyles numberOfStyles;
+        std::vector<Style> styleTable;
 
     protected:
 
@@ -50,14 +49,11 @@ class Language {
         static const Fl_Color DEFAULT_TEXT_COLOR;
         static const Fl_Font DEFAULT_FONT;
         static const Fl_Fontsize DEFAULT_FONT_SIZE;
-        static const char DEFAULT_NODE_STYLE = 'A';
+        static const char DEFAULT_NODE_STYLE;
 
         Language(
             TreeSitterLanguage treeSitterLanguageP,
-            const char* query,
-            CaptureStyles captureStylesP,
-            StyleTable styleTableP,
-            NumberOfStyles numberOfStylesP
+            const char* languageConfigJson
         );
 
         Language(const Language&) = delete;
@@ -80,7 +76,7 @@ class Language {
 
         const Style* getStyleTable() const;
 
-        NumberOfStyles getNumberOfStyles() const;
+        std::size_t getNumberOfStyles() const;
 
         char getCaptureStyle(
             const CaptureName& captureName

@@ -29,7 +29,7 @@ class CodeEditor : public Fl_Text_Editor {
 
     protected:
 
-        virtual void onTextModify(
+        void onTextModify(
             int pos,
             int nInserted,
             int nDeleted,

@@ -1,25 +1,117 @@
 
 #include "languages/Language.h"
 #include "helpers.h"
+#include "DJson.h"
 
 #include <stdexcept>
 #include <iostream>
 
+const Fl_Color Language::DEFAULT_TEXT_COLOR = fl_rgb_color(212, 212, 212);
+const Fl_Font Language::DEFAULT_FONT = FL_COURIER;
+const Fl_Fontsize Language::DEFAULT_FONT_SIZE = 14;
+const char Language::DEFAULT_NODE_STYLE = 'A';
+
 Language::Language(
     TreeSitterLanguage treeSitterLanguageP,
-    const char* query,
-    CaptureStyles captureStylesP,
-    StyleTable styleTableP,
-    NumberOfStyles numberOfStylesP
+    const char* languageConfigJson
 ):
     treeSitterLanguage(treeSitterLanguageP),
     parser(nullptr, ts_parser_delete),
     syntaxTree(nullptr, ts_tree_delete),
     highlightQuery(nullptr, ts_query_delete),
-    queryCursor(nullptr, ts_query_cursor_delete),
-    captureStyles(std::move(captureStylesP)),
-    styleTable(styleTableP),
-    numberOfStyles(numberOfStylesP) {
+    queryCursor(nullptr, ts_query_cursor_delete) {
+
+    const auto& jsonValue = DJson::initParse(languageConfigJson);
+
+    std::string queryValue;
+
+    if (jsonValue.isObject()) {
+        const auto& kvs = jsonValue.getObject().getKeyValues();
+        // ─── Query ──────────────────────────────────────
+        const auto queryKvCit = kvs.find("query");
+        if (queryKvCit != kvs.cend()) {
+            const auto& value = queryKvCit->second;
+            if (value.isString()) {
+                queryValue = value.getString();
+            };
+        };
+        // ─── Styles ─────────────────────────────────────
+        const auto stylesKvCit = kvs.find("styles");
+        if (stylesKvCit != kvs.cend()) {
+            const auto& stylesValue = stylesKvCit->second;
+            if (stylesValue.isObject()) {
+                const auto& stylesKvs = stylesValue.getObject().getKeyValues();
+                // Determine the required style table size.
+                std::size_t styleCount = 0;
+                for (const auto& styleKv : stylesKvs) {
+                    const auto& key = styleKv.first;
+                    if (key.size() != 1) {
+                        continue;
+                    };
+                    const char styleId = key[0];
+                    if (styleId < 'A' || styleId > 'Z') {
+                        continue;
+                    };
+                    styleCount = std::max(
+                        styleCount,
+                        static_cast<std::size_t>(styleId - 'A' + 1)
+                    );
+                };
+                // Initialise all styles with default formatting.
+                styleTable.resize(
+                    styleCount,
+                    createStyle()
+                );
+                // Populate the style table.
+                for (const auto& styleKv : stylesKvs) {
+                    const auto& key = styleKv.first;
+                    const auto& value = styleKv.second;
+                    if (
+                        key.size() != 1 ||
+                        !value.isObject()
+                    ) {
+                        continue;
+                    };
+                    const char styleId = key[0];
+                    if (styleId < 'A' || styleId > 'Z') {
+                        continue;
+                    };
+                    const std::size_t index = static_cast<std::size_t>(styleId - 'A');
+                    const auto& properties = value.getObject().getKeyValues();
+                    Style style = createStyle();
+                    // Read text colour.
+                    const auto colorCit = properties.find("color");
+                    if (colorCit != properties.cend()) {
+                        const auto& colorValue = colorCit->second;
+                        if (colorValue.isString()) {
+                            style.color = helpers::parseFlColor(
+                                colorValue.getString().c_str()
+                            );
+                        };
+                    };
+                    styleTable[index] = style;
+                };
+            };
+        };
+        // ─── Capture styles ─────────────────────────────
+        const auto captureStylesCit = kvs.find("captureStyles");
+        if (captureStylesCit != kvs.cend()) {
+            const auto& value = captureStylesCit->second;
+            if (value.isObject()) {
+                const auto& captureKvs = value.getObject().getKeyValues();
+                for (const auto& captureKv : captureKvs) {
+                    const auto& key = captureKv.first;
+                    const auto& captureValue = captureKv.second;
+                    if (
+                        captureValue.isString() &&
+                        captureValue.getString().size() == 1
+                    ) {
+                        captureStyles[key] = captureValue.getString()[0];
+                    };
+                };
+            };
+        };
+    };
 
     // Create parser.
     parser.reset(ts_parser_new());
@@ -40,15 +132,62 @@ Language::Language(
     highlightQuery.reset(
         ts_query_new(
             treeSitterLanguage,
-            query,
-            static_cast<uint32_t>(strlen(query)),
+            queryValue.c_str(),
+            static_cast<uint32_t>(queryValue.size()),
             &errorOffset,
             &errorType
         )
     );
 
     if (!highlightQuery) {
-        throw std::runtime_error("Failed to compile highlighting query");
+        const char* errorTypeName = "Unknown";
+        switch (errorType) {
+            case TSQueryErrorSyntax:
+                errorTypeName = "Syntax";
+                break;
+            case TSQueryErrorNodeType:
+                errorTypeName = "NodeType";
+                break;
+            case TSQueryErrorField:
+                errorTypeName = "Field";
+                break;
+            case TSQueryErrorCapture:
+                errorTypeName = "Capture";
+                break;
+            case TSQueryErrorStructure:
+                errorTypeName = "Structure";
+                break;
+            default:
+                break;
+        };
+        std::cerr
+            << "Failed to compile highlighting query!" <<std::endl
+            << "Error type: " << errorTypeName << std::endl
+            << "Error offset: " << errorOffset << std::endl
+        ;
+        const std::size_t start = errorOffset > 40 ? errorOffset - 40 : 0;
+        const std::size_t length = std::min(
+            queryValue.size() - start,
+            static_cast<std::size_t>(80)
+        );
+        std::cerr
+            << "Query context: " << queryValue.substr(start, length) << std::endl
+            << std::endl
+        ;
+        std::cerr << "\nFull query with error position:\n";
+
+        for (std::size_t i = 0; i < queryValue.size(); ++i) {
+            if (i == errorOffset) {
+                std::cerr << "\n>>> ERROR HERE >>>\n";
+            }
+
+            std::cerr << queryValue[i];
+        }
+
+        std::cerr << '\n';
+        throw std::runtime_error(
+            "Failed to compile highlighting query"
+        );
     };
 
     // Create reusable query cursor.
@@ -101,8 +240,8 @@ const Language::CaptureStyles& Language::getCaptureStyles() const {
     return captureStyles;
 };
 
-Language::NumberOfStyles Language::getNumberOfStyles() const {
-    return numberOfStyles;
+std::size_t Language::getNumberOfStyles() const {
+    return styleTable.size();
 };
 
 char Language::getCaptureStyle(
@@ -116,7 +255,7 @@ char Language::getCaptureStyle(
 };
 
 const Language::Style* Language::getStyleTable() const {
-    return styleTable;
+    return styleTable.data();
 };
 
 std::string Language::getHighlightStyles(
