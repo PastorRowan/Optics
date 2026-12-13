@@ -40,7 +40,9 @@ set(HEADERS
     "${INCLUDE_DIR}/components/Workspace.h"
     "${INCLUDE_DIR}/indexing/Tags.h"
     "${INCLUDE_DIR}/languages/CppLanguage.h"
-    "${INCLUDE_DIR}/languages/Language.h"
+    "${INCLUDE_DIR}/languages/LanguageConfig.h"
+    "${INCLUDE_DIR}/languages/LanguageHighlighter.h"
+    "${INCLUDE_DIR}/languages/LanguageIndexer.h"
     "${INCLUDE_DIR}/helpers.h"
     "${INCLUDE_DIR}/MainWindow.h"
 )
@@ -55,7 +57,9 @@ set(SOURCES
     "${SRC_DIR}/components/Workspace.cpp"
     "${SRC_DIR}/indexing/Tags.cpp"
     "${SRC_DIR}/languages/CppLanguage.cpp"
-    "${SRC_DIR}/languages/Language.cpp"
+    "${SRC_DIR}/languages/LanguageConfig.cpp"
+    "${SRC_DIR}/languages/LanguageHighlighter.cpp"
+    "${SRC_DIR}/languages/LanguageIndexer.cpp"
     "${SRC_DIR}/helpers.cpp"
     "${SRC_DIR}/MainWindow.cpp"
 )

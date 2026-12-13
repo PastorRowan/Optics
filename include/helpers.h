@@ -1,23 +1,25 @@
 
 #pragma once
 
-#include <cstddef>
-#include <FL/Enumerations.H>
-#include <string>
 #include <tree_sitter/api.h>
-class Fl_Widget;
-class Fl_Flex;
-class TSPoint;
-
-extern "C" {
-    const TSLanguage* tree_sitter_c();
-    const TSLanguage* tree_sitter_cpp();
-}
+#include <FL/Fl_Text_Display.H>
 
 namespace helpers {
 
+    TSPoint advancePoint(
+        TSPoint point,
+        const char* text,
+        std::size_t length
+    );
+
     Fl_Color parseFlColor(const char* hex);
 
-    const TSLanguage* getLanguage(const std::string& filePath);
+    Fl_Text_Display::Style_Table_Entry createStyle(
+        Fl_Text_Display::Style_Table_Entry style = {
+            .color = fl_rgb_color(212, 212, 212),
+            .font = FL_COURIER,
+            .size = 14
+        }
+    );
 
 };

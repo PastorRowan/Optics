@@ -1,117 +1,25 @@
 
-#include "languages/Language.h"
+#include "languages/LanguageHighlighter.h"
+#include "languages/LanguageConfig.h"
 #include "helpers.h"
 #include "DJson.h"
 
 #include <stdexcept>
 #include <iostream>
 
-const Fl_Color Language::DEFAULT_TEXT_COLOR = fl_rgb_color(212, 212, 212);
-const Fl_Font Language::DEFAULT_FONT = FL_COURIER;
-const Fl_Fontsize Language::DEFAULT_FONT_SIZE = 14;
-const char Language::DEFAULT_NODE_STYLE = 'A';
+const char languages::LanguageHighlighter::DEFAULT_NODE_STYLE = 'A';
 
-Language::Language(
-    TreeSitterLanguage treeSitterLanguageP,
-    const char* languageConfigJson
+languages::LanguageHighlighter::LanguageHighlighter(
+    languages::LanguageConfig languageConfig
 ):
-    treeSitterLanguage(treeSitterLanguageP),
+    treeSitterLanguage(languageConfig.tsLanguage),
     parser(nullptr, ts_parser_delete),
     syntaxTree(nullptr, ts_tree_delete),
-    highlightQuery(nullptr, ts_query_delete),
-    queryCursor(nullptr, ts_query_cursor_delete) {
-
-    const auto& jsonValue = DJson::initParse(languageConfigJson);
-
-    std::string queryValue;
-
-    if (jsonValue.isObject()) {
-        const auto& kvs = jsonValue.getObject().getKeyValues();
-        // ─── Query ──────────────────────────────────────
-        const auto queryKvCit = kvs.find("highlightQuery");
-        if (queryKvCit != kvs.cend()) {
-            const auto& value = queryKvCit->second;
-            if (value.isString()) {
-                queryValue = value.getString();
-            };
-        };
-        // ─── Styles ─────────────────────────────────────
-        const auto stylesKvCit = kvs.find("styles");
-        if (stylesKvCit != kvs.cend()) {
-            const auto& stylesValue = stylesKvCit->second;
-            if (stylesValue.isObject()) {
-                const auto& stylesKvs = stylesValue.getObject().getKeyValues();
-                // Determine the required style table size.
-                std::size_t styleCount = 0;
-                for (const auto& styleKv : stylesKvs) {
-                    const auto& key = styleKv.first;
-                    if (key.size() != 1) {
-                        continue;
-                    };
-                    const char styleId = key[0];
-                    if (styleId < 'A' || styleId > 'Z') {
-                        continue;
-                    };
-                    styleCount = std::max(
-                        styleCount,
-                        static_cast<std::size_t>(styleId - 'A' + 1)
-                    );
-                };
-                // Initialise all styles with default formatting.
-                styleTable.resize(
-                    styleCount,
-                    createStyle()
-                );
-                // Populate the style table.
-                for (const auto& styleKv : stylesKvs) {
-                    const auto& key = styleKv.first;
-                    const auto& value = styleKv.second;
-                    if (
-                        key.size() != 1 ||
-                        !value.isObject()
-                    ) {
-                        continue;
-                    };
-                    const char styleId = key[0];
-                    if (styleId < 'A' || styleId > 'Z') {
-                        continue;
-                    };
-                    const std::size_t index = static_cast<std::size_t>(styleId - 'A');
-                    const auto& properties = value.getObject().getKeyValues();
-                    Style style = createStyle();
-                    // Read text colour.
-                    const auto colorCit = properties.find("color");
-                    if (colorCit != properties.cend()) {
-                        const auto& colorValue = colorCit->second;
-                        if (colorValue.isString()) {
-                            style.color = helpers::parseFlColor(
-                                colorValue.getString().c_str()
-                            );
-                        };
-                    };
-                    styleTable[index] = style;
-                };
-            };
-        };
-        // ─── Capture styles ─────────────────────────────
-        const auto captureStylesCit = kvs.find("captureStyles");
-        if (captureStylesCit != kvs.cend()) {
-            const auto& value = captureStylesCit->second;
-            if (value.isObject()) {
-                const auto& captureKvs = value.getObject().getKeyValues();
-                for (const auto& captureKv : captureKvs) {
-                    const auto& key = captureKv.first;
-                    const auto& captureValue = captureKv.second;
-                    if (
-                        captureValue.isString() &&
-                        captureValue.getString().size() == 1
-                    ) {
-                        captureStyles[key] = captureValue.getString()[0];
-                    };
-                };
-            };
-        };
-    };
+    highlightQuery(languageConfig.highlightQuery),
+    tsHighlightQuery(nullptr, ts_query_delete),
+    queryCursor(nullptr, ts_query_cursor_delete),
+    captureStyles(languageConfig.captureStyles),
+    styleTable(languageConfig.styleTable) {
 
     // Create parser.
     parser.reset(ts_parser_new());
@@ -129,17 +37,17 @@ Language::Language(
     uint32_t errorOffset = 0;
     TSQueryError errorType = TSQueryErrorNone;
 
-    highlightQuery.reset(
+    tsHighlightQuery.reset(
         ts_query_new(
             treeSitterLanguage,
-            queryValue.c_str(),
-            static_cast<uint32_t>(queryValue.size()),
+            highlightQuery.c_str(),
+            static_cast<uint32_t>(highlightQuery.size()),
             &errorOffset,
             &errorType
         )
     );
 
-    if (!highlightQuery) {
+    if (!tsHighlightQuery) {
         const char* errorTypeName = "Unknown";
         switch (errorType) {
             case TSQueryErrorSyntax:
@@ -167,21 +75,21 @@ Language::Language(
         ;
         const std::size_t start = errorOffset > 40 ? errorOffset - 40 : 0;
         const std::size_t length = std::min(
-            queryValue.size() - start,
+            highlightQuery.size() - start,
             static_cast<std::size_t>(80)
         );
         std::cerr
-            << "Query context: " << queryValue.substr(start, length) << std::endl
+            << "Query context: " << highlightQuery.substr(start, length) << std::endl
             << std::endl
         ;
         std::cerr << "\nFull query with error position:\n";
 
-        for (std::size_t i = 0; i < queryValue.size(); ++i) {
+        for (std::size_t i = 0; i < highlightQuery.size(); ++i) {
             if (i == errorOffset) {
                 std::cerr << "\n>>> ERROR HERE >>>\n";
             }
 
-            std::cerr << queryValue[i];
+            std::cerr << highlightQuery[i];
         }
 
         std::cerr << '\n';
@@ -198,7 +106,7 @@ Language::Language(
     };
 
     // Precompute styles for every query capture.
-    const uint32_t captureCount = ts_query_capture_count(highlightQuery.get());
+    const uint32_t captureCount = ts_query_capture_count(tsHighlightQuery.get());
 
     queryCaptureStyles.resize(
         captureCount,
@@ -209,7 +117,7 @@ Language::Language(
         uint32_t captureNameLength = 0;
         const char* captureName =
             ts_query_capture_name_for_id(
-                highlightQuery.get(),
+                tsHighlightQuery.get(),
                 i,
                 &captureNameLength
             );
@@ -226,25 +134,19 @@ Language::Language(
 
 };
 
-Language::Style Language::createStyle(
-    Style style
-) {
-    return style;
-};
-
-Language::TreeSitterLanguage Language::getLanguage() const {
+languages::LanguageHighlighter::TreeSitterLanguage languages::LanguageHighlighter::getLanguage() const {
     return treeSitterLanguage;
 };
 
-const Language::CaptureStyles& Language::getCaptureStyles() const {
+const languages::LanguageHighlighter::CaptureStyles& languages::LanguageHighlighter::getCaptureStyles() const {
     return captureStyles;
 };
 
-std::size_t Language::getNumberOfStyles() const {
+std::size_t languages::LanguageHighlighter::getNumberOfStyles() const {
     return styleTable.size();
 };
 
-char Language::getCaptureStyle(
+char languages::LanguageHighlighter::getCaptureStyle(
     const CaptureName& captureName
 ) const {
     const auto cit = captureStyles.find(captureName);
@@ -254,11 +156,11 @@ char Language::getCaptureStyle(
     return DEFAULT_NODE_STYLE;
 };
 
-const Language::Style* Language::getStyleTable() const {
+const languages::LanguageHighlighter::Style* languages::LanguageHighlighter::getStyleTable() const {
     return styleTable.data();
 };
 
-std::string Language::getHighlightStyles(
+std::string languages::LanguageHighlighter::getHighlightStyles(
     int pos,
     int nInserted,
     int nDeleted,
@@ -401,7 +303,7 @@ std::string Language::getHighlightStyles(
     // Execute the compiled highlighting query.
     ts_query_cursor_exec(
         queryCursor.get(),
-        highlightQuery.get(),
+        tsHighlightQuery.get(),
         rootNode
     );
 

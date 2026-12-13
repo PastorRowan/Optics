@@ -1,9 +1,33 @@
 
 #include "languages/CppLanguage.h"
 
-const char* DEFAULT_CPP_LANGUAGE_CONFIG_JSON =  R"json(
-{
-    "highlightQuery": "
+extern "C" {
+    const TSLanguage* tree_sitter_cpp();
+};
+
+const TSLanguage* languages::DEFAULT_CPP_TS_LANGUAGE = tree_sitter_cpp();
+
+const std::string languages::DEFAULT_CPP_TAGS_QUERY = R"tagsQuery(
+
+(struct_specifier name: (type_identifier) @name body:(_)) @definition.class
+
+(declaration type: (union_specifier name: (type_identifier) @name)) @definition.class
+
+(function_declarator declarator: (identifier) @name) @definition.function
+
+(function_declarator declarator: (field_identifier) @name) @definition.function
+
+(function_declarator declarator: (qualified_identifier scope: (namespace_identifier) @local.scope name: (identifier) @name)) @definition.method
+
+(type_definition declarator: (type_identifier) @name) @definition.type
+
+(enum_specifier name: (type_identifier) @name) @definition.type
+
+(class_specifier name: (type_identifier) @name) @definition.class
+
+)tagsQuery";
+
+const std::string languages::DEFAULT_CPP_HIGHLIGHT_QUERY = R"highlightQuery(
 
 ; ─── Control flow keywords ─────────────────────────────
 ;
@@ -147,70 +171,67 @@ const char* DEFAULT_CPP_LANGUAGE_CONFIG_JSON =  R"json(
 (this) @variable.builtin
 \"operator\" @operator
 
+)highlightQuery";
+
+const std::unordered_map<std::string, char> languages::DEFAULT_CPP_LANGUAGE_CAPTURE_STYLES = {
+    {"keyword.control", 'B'},
+    {"keyword", 'B'},
+    {"constant.builtin", 'B'},
+    {"type.builtin", 'B'},
+    {"type", 'D'},
+    {"namespace", 'D'},
+    {"function", 'E'},
+    {"parameter", 'F'},
+    {"string", 'C'},
+    {"character", 'C'},
+    {"number", 'C'},
+    {"comment", 'D'},
+    {"preprocessor", 'B'},
+    {"macro", 'E'},
+    {"property", 'C'},
+    {"variable.builtin", 'C'},
+    {"operator", 'A'},
+    {"include.path", 'C'}
+};
+
+const std::unordered_map<char, Fl_Color> languages::DEFAULT_CPP_STYLES = {
+    {'A', fl_rgb_color(212, 212, 212)},
+    {'B', fl_rgb_color(86, 156, 214)},
+    {'C', fl_rgb_color(165, 214, 255)},
+    {'D', fl_rgb_color(78, 201, 176)},
+    {'E', fl_rgb_color(210, 168, 255)},
+    {'F', fl_rgb_color(255, 166, 87)}
+};
+
+const languages::LanguageConfig languages::DEFAULT_CPP_LANGUAGE_CONFIG(
+    tree_sitter_cpp(),
+    DEFAULT_CPP_HIGHLIGHT_QUERY,
+    DEFAULT_CPP_TAGS_QUERY,
+    DEFAULT_CPP_LANGUAGE_CAPTURE_STYLES,
+    DEFAULT_CPP_STYLES
+);
+
+/*
+const char* DEFAULT_CPP_LANGUAGE_CONFIG_JSON =  R"json(
+{
+    "highlightQuery": "
+
+${DEFAULT_CPP_HIGHLIGHT_QUERY}
+
     ",
 
-    "captureStyles": {
-        "keyword.control": "B",
-        "keyword": "B",
-        "constant.builtin": "B",
-        "type.builtin": "B",
-        "type": "D",
-        "namespace": "D",
-        "function": "E",
-        "parameter": "F",
-        "parameter": "F",
-        "string": "C",
-        "character": "C",
-        "number": "C",
-        "comment": "D",
-        "preprocessor": "B",
-        "macro": "E",
-        "property": "C",
-        "variable.builtin": "C",
-        "operator": "A",
-        "include.path": "C"
-    },
+    "captureStyles": "
+        ${DEFAULT_CPP_LANGUAGE_CAPTURE_STYLES}
+    "
 
     "tagsQuery": "
 
-(struct_specifier name: (type_identifier) @name body:(_)) @definition.class
-
-(declaration type: (union_specifier name: (type_identifier) @name)) @definition.class
-
-(function_declarator declarator: (identifier) @name) @definition.function
-
-(function_declarator declarator: (field_identifier) @name) @definition.function
-
-(function_declarator declarator: (qualified_identifier scope: (namespace_identifier) @local.scope name: (identifier) @name)) @definition.method
-
-(type_definition declarator: (type_identifier) @name) @definition.type
-
-(enum_specifier name: (type_identifier) @name) @definition.type
-
-(class_specifier name: (type_identifier) @name) @definition.class
+        ${DEFAULT_CPP_TAGS_QUERY}
 
     ",
 
-    "styles": {
-        "A": {
-            "color": "#D4D4D4"
-        },
-        "B": {
-            "color": "#569CD6"
-        },
-        "C": {
-            "color": "#A5D6FF"
-        },
-        "D": {
-            "color": "#4EC9B0"
-        },
-        "E": {
-            "color": "#D2A8FF"
-        },
-        "F": {
-            "color": "#FFA657"
-        }
-    }
+    "styles": ${DEFAULT_CPP_STYLES}
 }
 
 )json";
+*/
