@@ -13,20 +13,22 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+include(CTest)
+
 set(EXTERNAL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external")
 
-add_subdirectory("${EXTERNAL_DIR}/FLTK")
-add_subdirectory("${EXTERNAL_DIR}/tree-sitter")
 add_subdirectory("${EXTERNAL_DIR}/DJson")
-add_library(tree-sitter-cpp STATIC
-    "${EXTERNAL_DIR}/tree-sitter-cpp/src/parser.c"
-    "${EXTERNAL_DIR}/tree-sitter-cpp/src/scanner.c"
-)
+add_subdirectory("${EXTERNAL_DIR}/FLTK")
 
-target_include_directories(tree-sitter-cpp PUBLIC
-    "${EXTERNAL_DIR}/tree-sitter-cpp/src"
-    "${EXTERNAL_DIR}/tree-sitter-cpp/src/tree_sitter"
-)
+set(LIBUV_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+set(LIBUV_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+add_subdirectory("${EXTERNAL_DIR}/libuv")
+
+add_subdirectory("${EXTERNAL_DIR}/tree-sitter")
+
+set(BUILD_TESTING OFF CACHE BOOL "Disable tests" FORCE)
+add_subdirectory("${EXTERNAL_DIR}/tree-sitter-c")
+add_subdirectory("${EXTERNAL_DIR}/tree-sitter-cpp")
 
 set(INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set(HEADERS
@@ -36,6 +38,7 @@ set(HEADERS
     "${INCLUDE_DIR}/components/SideBar.h"
     "${INCLUDE_DIR}/components/StatusBar.h"
     "${INCLUDE_DIR}/components/Workspace.h"
+    "${INCLUDE_DIR}/indexing/Tags.h"
     "${INCLUDE_DIR}/languages/CppLanguage.h"
     "${INCLUDE_DIR}/languages/Language.h"
     "${INCLUDE_DIR}/helpers.h"
@@ -50,6 +53,7 @@ set(SOURCES
     "${SRC_DIR}/components/SideBar.cpp"
     "${SRC_DIR}/components/StatusBar.cpp"
     "${SRC_DIR}/components/Workspace.cpp"
+    "${SRC_DIR}/indexing/Tags.cpp"
     "${SRC_DIR}/languages/CppLanguage.cpp"
     "${SRC_DIR}/languages/Language.cpp"
     "${SRC_DIR}/helpers.cpp"
@@ -72,7 +76,9 @@ target_link_libraries(Optics PRIVATE
     DJson
     fltk
     tree-sitter
+    tree-sitter-c
     tree-sitter-cpp
+    uv_a
 )
 
 message(STATUS "SOURCE DIR: ${CMAKE_SOURCE_DIR}")
