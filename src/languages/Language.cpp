@@ -28,7 +28,7 @@ Language::Language(
     if (jsonValue.isObject()) {
         const auto& kvs = jsonValue.getObject().getKeyValues();
         // ─── Query ──────────────────────────────────────
-        const auto queryKvCit = kvs.find("query");
+        const auto queryKvCit = kvs.find("highlightQuery");
         if (queryKvCit != kvs.cend()) {
             const auto& value = queryKvCit->second;
             if (value.isString()) {

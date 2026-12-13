@@ -1,14 +1,12 @@
 
 #include "languages/CppLanguage.h"
 
-Language::TreeSitterLanguage DEFAULT_CPP_TS_LANGUAGE = tree_sitter_cpp();
-
 const char* DEFAULT_CPP_LANGUAGE_CONFIG_JSON =  R"json(
 {
-    "query": "
+    "highlightQuery": "
 
 ; ─── Control flow keywords ─────────────────────────────
-; All get dark blue
+;
 [
   \"if\"
   \"else\"
@@ -172,6 +170,26 @@ const char* DEFAULT_CPP_LANGUAGE_CONFIG_JSON =  R"json(
         "operator": "A",
         "include.path": "C"
     },
+
+    "tagsQuery": "
+
+(struct_specifier name: (type_identifier) @name body:(_)) @definition.class
+
+(declaration type: (union_specifier name: (type_identifier) @name)) @definition.class
+
+(function_declarator declarator: (identifier) @name) @definition.function
+
+(function_declarator declarator: (field_identifier) @name) @definition.function
+
+(function_declarator declarator: (qualified_identifier scope: (namespace_identifier) @local.scope name: (identifier) @name)) @definition.method
+
+(type_definition declarator: (type_identifier) @name) @definition.type
+
+(enum_specifier name: (type_identifier) @name) @definition.type
+
+(class_specifier name: (type_identifier) @name) @definition.class
+
+    ",
 
     "styles": {
         "A": {

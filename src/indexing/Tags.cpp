@@ -1,9 +1,22 @@
 
 #include "indexing/Tags.h"
 
+#include "helpers.h"
+
 #include <iostream>
+#include <memory>
+#include <tree_sitter/api.h>
 
 #include <uv.h>
+
+std::thread Tags::loopThread = {};
+uv_loop_t Tags::loop = {};
+uv_fs_event_t Tags::folderWatcher = {};
+bool Tags::loopInitialized = false;
+bool Tags::watcherInitialized = false;
+bool Tags::shutdownInitialized = false;
+uv_async_t Tags::shutdownHandle = {};
+std::vector<Tag> Tags::tags = {};
 
 void Tags::onShutdown(uv_async_t* handle) {
 
@@ -37,39 +50,55 @@ void Tags::onFolderChanged(
         return;
     };
 
-    Tags* tags = static_cast<Tags*>(handle->data);
-
-    if (events & UV_RENAME) {
-        std::cout << "File renamed, created or deleted: ";
+    if (!filename) {
+        return;
     };
 
-    if (events & UV_CHANGE) {
-        std::cout << "File modified: ";
+    if (!(events & (UV_CHANGE | UV_RENAME))) {
+        return;
     };
 
-    if (filename) {
-        std::cout << filename << '\n';
-    } else {
-        std::cout << "Unknown filename\n";
-    };
+    std::string filePath = projectFolder + "/" + filename;
 
-    // TODO: Add the affected file to your indexing queue.
+    updateFile(filePath);
 
 };
 
-Tags& Tags::instance() {
-    static Tags instance;
-    return instance;
-};
+void Tags::updateFile(const std::string& filePath) {
 
-Tags::Tags() {
-    if (uv_loop_init(&loop) == 0) {
-        loopInitialized = true;
+    const TSLanguage* treeSitterLanguage = helpers::getLanguage(filePath);
+
+    std::unique_ptr<TSParser, decltype(&ts_parser_delete)> parser(nullptr, ts_parser_delete);
+    std::unique_ptr<TSTree, decltype(&ts_tree_delete)> tree(nullptr, ts_tree_delete);
+    std::unique_ptr<TSQuery, decltype(&ts_query_delete)> query(nullptr, ts_query_delete);
+    std::unique_ptr<TSQueryCursor, decltype(&ts_query_cursor_delete)> queryCursor(nullptr, ts_query_cursor_delete);
+
+    // Create parser.
+    parser.reset(ts_parser_new());
+
+    if (!parser) {
+        throw std::runtime_error("Failed to create Tree-sitter parser");
     };
-};
 
-Tags::~Tags() {
-    stopProjectFolderWatcher();
+    // Set language.
+    if (!ts_parser_set_language(parser.get(), treeSitterLanguage)) {
+        throw std::runtime_error("Failed to set Tree-sitter language");
+    };
+
+    // Compile schemes query.
+    uint32_t errorOffset = 0;
+    TSQueryError errorType = TSQueryErrorNone;
+
+    query.reset(
+        ts_query_new(
+            treeSitterLanguage,
+            queryValue.c_str(),
+            static_cast<uint32_t>(queryValue.size()),
+            &errorOffset,
+            &errorType
+        )
+    );
+
 };
 
 bool Tags::registerProjectFolderWatcher(
@@ -95,8 +124,8 @@ bool Tags::registerProjectFolderWatcher(
         return false;
     };
 
-    shutdownHandle.data = this;
-    shutdownInitialized = true;
+    shutdownHandle.data = nullptr;
+    folderWatcher.data = nullptr;
 
     folderWatcher.data = this;
 

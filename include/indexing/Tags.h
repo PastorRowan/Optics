@@ -3,9 +3,6 @@
 
 #include <vector>
 #include <string>
-#include <queue>
-#include <mutex>
-#include <condition_variable>
 #include <cstdint>
 #include <thread>
 
@@ -24,25 +21,20 @@ class Tags {
 
     private:
 
-        std::thread loopThread;
+        static std::string projectFolder;
 
-        uv_loop_t loop{};
-        uv_fs_event_t folderWatcher{};
+        static std::thread loopThread;
 
-        bool loopInitialized = false;
-        bool watcherInitialized = false;
-        bool shutdownInitialized = false;
+        static uv_loop_t loop;
+        static uv_fs_event_t folderWatcher;
 
-        uv_async_t shutdownHandle{};
+        static bool loopInitialized;
+        static bool watcherInitialized;
+        static bool shutdownInitialized;
 
-        std::vector<Tag> tags;
+        static uv_async_t shutdownHandle;
 
-        // Files waiting to be reindexed.
-        std::queue<std::string> changedFiles;
-
-        // Protects the queue.
-        std::recursive_mutex queueMutex;
-        std::condition_variable_any queueCondition;
+        static std::vector<Tag> tags;
 
         static void onShutdown(uv_async_t* handle);
 
@@ -53,20 +45,18 @@ class Tags {
             int status
         );
 
+        static void updateFile(const std::string& filePath);
+
     public:
 
-        static Tags& instance();
-
-        Tags();
-        ~Tags();
-
+        Tags() = delete;
         Tags(const Tags&) = delete;
         Tags& operator=(const Tags&) = delete;
 
-        bool registerProjectFolderWatcher(
+        static bool registerProjectFolderWatcher(
             const std::string& projectFolder
         );
 
-        void stopProjectFolderWatcher();
+        static void stopProjectFolderWatcher();
 
 };
