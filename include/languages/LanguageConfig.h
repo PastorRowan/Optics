@@ -1,4 +1,6 @@
 
+#pragma once
+
 #include <tree_sitter/api.h>
 
 #include <string>

@@ -1,7 +1,7 @@
 
 cmake_minimum_required(VERSION 3.15.0 FATAL_ERROR)
 
-project(Optic LANGUAGES C CXX)
+project(Optics LANGUAGES C CXX)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -27,8 +27,31 @@ add_subdirectory("${EXTERNAL_DIR}/libuv")
 add_subdirectory("${EXTERNAL_DIR}/tree-sitter")
 
 set(BUILD_TESTING OFF CACHE BOOL "Disable tests" FORCE)
-add_subdirectory("${EXTERNAL_DIR}/tree-sitter-c")
-add_subdirectory("${EXTERNAL_DIR}/tree-sitter-cpp")
+
+# Tree-sitter C grammar
+add_library(tree-sitter-c STATIC
+    "${EXTERNAL_DIR}/tree-sitter-c/src/parser.c"
+)
+
+target_include_directories(tree-sitter-c PUBLIC
+    "${EXTERNAL_DIR}/tree-sitter-c/src"
+)
+
+target_link_libraries(tree-sitter-c PUBLIC
+    tree-sitter
+)
+
+# Tree-sitter C++ grammar
+add_library(tree-sitter-cpp STATIC
+    "${EXTERNAL_DIR}/tree-sitter-cpp/src/parser.c"
+    "${EXTERNAL_DIR}/tree-sitter-cpp/src/scanner.c"
+)
+
+target_include_directories(tree-sitter-cpp PUBLIC
+    "${EXTERNAL_DIR}/tree-sitter-cpp/src"
+)
+
+target_link_libraries(tree-sitter-cpp PUBLIC tree-sitter)
 
 set(INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set(HEADERS
@@ -38,13 +61,17 @@ set(HEADERS
     "${INCLUDE_DIR}/components/SideBar.h"
     "${INCLUDE_DIR}/components/StatusBar.h"
     "${INCLUDE_DIR}/components/Workspace.h"
-    "${INCLUDE_DIR}/indexing/Tags.h"
+    "${INCLUDE_DIR}/dialogues/chooseFolderDialogue.h"
+    "${INCLUDE_DIR}/indexing/TagsManager.h"
+    "${INCLUDE_DIR}/languages/CLanguage.h"
     "${INCLUDE_DIR}/languages/CppLanguage.h"
+    "${INCLUDE_DIR}/languages/getLanguageConfig.h"
     "${INCLUDE_DIR}/languages/LanguageConfig.h"
     "${INCLUDE_DIR}/languages/LanguageHighlighter.h"
     "${INCLUDE_DIR}/languages/LanguageIndexer.h"
     "${INCLUDE_DIR}/helpers.h"
     "${INCLUDE_DIR}/MainWindow.h"
+    "${INCLUDE_DIR}/Tags.h"
 )
 
 set(SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -55,13 +82,17 @@ set(SOURCES
     "${SRC_DIR}/components/SideBar.cpp"
     "${SRC_DIR}/components/StatusBar.cpp"
     "${SRC_DIR}/components/Workspace.cpp"
-    "${SRC_DIR}/indexing/Tags.cpp"
+    "${SRC_DIR}/dialogues/chooseFolderDialogue.cpp"
+    "${SRC_DIR}/indexing/TagsManager.cpp"
+    "${SRC_DIR}/languages/CLanguage.cpp"
     "${SRC_DIR}/languages/CppLanguage.cpp"
+    "${SRC_DIR}/languages/getLanguageConfig.cpp"
     "${SRC_DIR}/languages/LanguageConfig.cpp"
     "${SRC_DIR}/languages/LanguageHighlighter.cpp"
     "${SRC_DIR}/languages/LanguageIndexer.cpp"
     "${SRC_DIR}/helpers.cpp"
     "${SRC_DIR}/MainWindow.cpp"
+    "${SRC_DIR}/Tags.cpp"
 )
 
 # Executable
@@ -79,10 +110,10 @@ target_include_directories(Optics PRIVATE
 target_link_libraries(Optics PRIVATE
     DJson
     fltk
+    uv_a
     tree-sitter
     tree-sitter-c
     tree-sitter-cpp
-    uv_a
 )
 
 message(STATUS "SOURCE DIR: ${CMAKE_SOURCE_DIR}")

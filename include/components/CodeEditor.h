@@ -1,7 +1,7 @@
 
 #pragma once
 
-#include "languages/Language.h"
+#include "languages/LanguageHighlighter.h"
 
 #include <FL/Fl_Text_Editor.H>
 #include <tree_sitter/api.h>
@@ -12,7 +12,7 @@ class CodeEditor : public Fl_Text_Editor {
 
     private:
 
-        Language language;
+        languages::LanguageHighlighter language;
 
         std::unique_ptr<Fl_Text_Buffer> textBuffer;
         std::unique_ptr<Fl_Text_Buffer> styleBuffer;
@@ -44,7 +44,7 @@ class CodeEditor : public Fl_Text_Editor {
             int y,
             int w,
             int h,
-            Language&& languageP
+            const std::string& filePath
         );
 
         ~CodeEditor() override;

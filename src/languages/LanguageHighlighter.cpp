@@ -1,13 +1,21 @@
 
 #include "languages/LanguageHighlighter.h"
 #include "languages/LanguageConfig.h"
+#include "languages/getLanguageConfig.h"
 #include "helpers.h"
-#include "DJson.h"
 
 #include <stdexcept>
 #include <iostream>
 
 const char languages::LanguageHighlighter::DEFAULT_NODE_STYLE = 'A';
+
+languages::LanguageHighlighter languages::LanguageHighlighter::getLanguageHighlighter(
+    const std::string& filePath
+) {
+    return languages::LanguageHighlighter(
+        languages::getLanguageConfig(filePath)
+    );
+};
 
 languages::LanguageHighlighter::LanguageHighlighter(
     languages::LanguageConfig languageConfig

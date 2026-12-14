@@ -3,6 +3,7 @@
 
 #include <tree_sitter/api.h>
 #include <FL/Fl_Text_Display.H>
+#include <string>
 
 namespace helpers {
 
@@ -20,6 +21,10 @@ namespace helpers {
             .font = FL_COURIER,
             .size = 14
         }
+    );
+
+    std::string readFile(
+        const std::string& filePath
     );
 
 };

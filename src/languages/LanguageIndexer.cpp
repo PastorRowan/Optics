@@ -1,9 +1,18 @@
 
 #include "languages/LanguageIndexer.h"
+#include "languages/getLanguageConfig.h"
 #include "helpers.h"
 
 #include <stdexcept>
 #include <iostream>
+
+languages::LanguageIndexer languages::LanguageIndexer::getLanguageIndexer(
+    const std::string& filePath
+) {
+    return languages::LanguageIndexer(
+        languages::getLanguageConfig(filePath)
+    );
+};
 
 languages::LanguageIndexer::LanguageIndexer(
     languages::LanguageConfig languageConfig
@@ -63,7 +72,7 @@ languages::LanguageIndexer::LanguageIndexer(
                 break;
         };
         std::cerr
-            << "Failed to compile highlighting query!" <<std::endl
+            << "Failed to compile tags query!" <<std::endl
             << "Error type: " << errorTypeName << std::endl
             << "Error offset: " << errorOffset << std::endl
         ;
@@ -88,7 +97,7 @@ languages::LanguageIndexer::LanguageIndexer(
 
         std::cerr << '\n';
         throw std::runtime_error(
-            "Failed to compile highlighting query"
+            "Failed to compile tags query"
         );
     };
 
@@ -105,6 +114,117 @@ languages::LanguageIndexer::TreeSitterLanguage languages::LanguageIndexer::getLa
     return treeSitterLanguage;
 };
 
-std::string languages::LanguageIndexer::getTags(
 
-);
+Tags languages::LanguageIndexer::getTags(
+    const std::string& sourceCode
+) {
+
+    // Parse source code.
+    syntaxTree.reset(
+        ts_parser_parse_string(
+            parser.get(),
+            nullptr,
+            sourceCode.c_str(),
+            static_cast<uint32_t>(sourceCode.size())
+        )
+    );
+
+    if (!syntaxTree) {
+        throw std::runtime_error("Failed to parse source code");
+    }
+
+    // Execute tags query.
+    TSNode rootNode = ts_tree_root_node(syntaxTree.get());
+
+    ts_query_cursor_exec(
+        queryCursor.get(),
+        tsTagsQuery.get(),
+        rootNode
+    );
+
+    Tags tags;
+
+    // Read query matches.
+    TSQueryMatch match;
+
+    while (ts_query_cursor_next_match(queryCursor.get(), &match)) {
+
+        std::string name;
+        std::string kind;
+        std::string scope;
+
+        TSNode nameNode = {0};
+
+        for (uint32_t i = 0; i < match.capture_count; ++i) {
+
+            const TSQueryCapture& capture = match.captures[i];
+
+            uint32_t captureNameLength = 0;
+
+            const char* captureName = ts_query_capture_name_for_id(
+                tsTagsQuery.get(),
+                capture.index,
+                &captureNameLength
+            );
+
+            const std::string captureNameString(
+                captureName,
+                captureNameLength
+            );
+
+            TSNode node = capture.node;
+
+            // Extract tag name.
+            if (captureNameString == "name") {
+                nameNode = node;
+
+                const uint32_t start = ts_node_start_byte(node);
+                const uint32_t end = ts_node_end_byte(node);
+
+                name = sourceCode.substr(
+                    start,
+                    end - start
+                );
+            }
+
+            // Extract tag kind.
+            else if (captureNameString.find("definition.") == 0) {
+                kind = captureNameString.substr(
+                    std::string("definition.").size()
+                );
+            }
+
+            // Extract scope.
+            else if (captureNameString == "scope") {
+                const uint32_t start = ts_node_start_byte(node);
+                const uint32_t end = ts_node_end_byte(node);
+
+                scope = sourceCode.substr(
+                    start,
+                    end - start
+                );
+            }
+        }
+
+        if (name.empty() || kind.empty()) {
+            continue;
+        }
+
+        const TSPoint position = ts_node_start_point(nameNode);
+
+        tags.push_back({
+            std::move(name),
+            std::move(kind),
+            std::move(scope),
+            "",
+            position.row + 1,
+            position.column + 1
+        });
+    }
+
+    // Reset cursor for the next query execution.
+    ts_query_cursor_remove_match(queryCursor.get(), 0);
+
+    return tags;
+
+};

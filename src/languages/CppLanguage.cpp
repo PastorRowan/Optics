@@ -32,60 +32,60 @@ const std::string languages::DEFAULT_CPP_HIGHLIGHT_QUERY = R"highlightQuery(
 ; ─── Control flow keywords ─────────────────────────────
 ;
 [
-  \"if\"
-  \"else\"
-  \"for\"
-  \"while\"
-  \"do\"
-  \"switch\"
-  \"case\"
-  \"default\"
-  \"break\"
-  \"continue\"
-  \"return\"
-  \"goto\"
-  \"try\"
-  \"catch\"
-  \"throw\"
-  \"co_await\"
-  \"co_return\"
-  \"co_yield\"
+  "if"
+  "else"
+  "for"
+  "while"
+  "do"
+  "switch"
+  "case"
+  "default"
+  "break"
+  "continue"
+  "return"
+  "goto"
+  "try"
+  "catch"
+  "throw"
+  "co_await"
+  "co_return"
+  "co_yield"
 ] @keyword.control
 
 ; ─── General keywords ──────────────────────────────────
 ;
 [
-  \"class\"
-  \"struct\"
-  \"union\"
-  \"enum\"
-  \"namespace\"
-  \"template\"
-  \"typename\"
-  \"public\"
-  \"private\"
-  \"protected\"
-  \"virtual\"
-  \"static\"
-  \"const\"
-  \"constexpr\"
-  \"consteval\"
-  \"constinit\"
-  \"inline\"
-  \"friend\"
-  \"extern\"
-  \"mutable\"
-  \"typedef\"
-  \"alignof\"
-  \"noexcept\"
-  \"static_assert\"
-  \"decltype\"
-  \"concept\"
-  \"alignas\"
-  \"using\"
-  \"delete\"
-  \"new\"
-  \"requires\"
+  "class"
+  "struct"
+  "union"
+  "enum"
+  "namespace"
+  "template"
+  "typename"
+  "public"
+  "private"
+  "protected"
+  "virtual"
+  "static"
+  "const"
+  "constexpr"
+  "consteval"
+  "constinit"
+  "inline"
+  "friend"
+  "extern"
+  "mutable"
+  "typedef"
+  "alignof"
+  "noexcept"
+  "static_assert"
+  "decltype"
+  "concept"
+  "alignas"
+  "using"
+  "delete"
+  "new"
+  "requires"
 ] @keyword
 
 (auto) @keyword
@@ -94,7 +94,7 @@ const std::string languages::DEFAULT_CPP_HIGHLIGHT_QUERY = R"highlightQuery(
 ;
 (true) @constant.builtin
 (false) @constant.builtin
-\"nullptr\" @constant.builtin
+"nullptr" @constant.builtin
 
 
 ; ─── Types ─────────────────────────────────────────────
@@ -105,7 +105,7 @@ const std::string languages::DEFAULT_CPP_HIGHLIGHT_QUERY = R"highlightQuery(
 
 
 ; ─── Namespaces ────────────────────────────────────────
-; { \"namespace_identifier\", GREEN },
+; { "namespace_identifier", GREEN },
 (namespace_identifier) @namespace
 
 
@@ -169,7 +169,7 @@ const std::string languages::DEFAULT_CPP_HIGHLIGHT_QUERY = R"highlightQuery(
 ; ─── Other identifiers ─────────────────────────────────
 
 (this) @variable.builtin
-\"operator\" @operator
+"operator" @operator
 
 )highlightQuery";
 
@@ -204,7 +204,7 @@ const std::unordered_map<char, Fl_Color> languages::DEFAULT_CPP_STYLES = {
 };
 
 const languages::LanguageConfig languages::DEFAULT_CPP_LANGUAGE_CONFIG(
-    tree_sitter_cpp(),
+    DEFAULT_CPP_TS_LANGUAGE,
     DEFAULT_CPP_HIGHLIGHT_QUERY,
     DEFAULT_CPP_TAGS_QUERY,
     DEFAULT_CPP_LANGUAGE_CAPTURE_STYLES,

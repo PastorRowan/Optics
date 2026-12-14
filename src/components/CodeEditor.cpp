@@ -12,10 +12,11 @@ CodeEditor::CodeEditor(
     int y,
     int w,
     int h,
-    Language&& languageP
+    const std::string& filePath
 ):
     Fl_Text_Editor(x, y, w, h),
-    language(std::move(languageP)),
+    // language(std::move(languages::LanguageHighlighter::getHighlightStyles(filePath))),
+    language(std::move(languages::LanguageHighlighter::getLanguageHighlighter("cpp_file.cpp"))),
     textBuffer(new Fl_Text_Buffer()),
     styleBuffer(new Fl_Text_Buffer()) {
 

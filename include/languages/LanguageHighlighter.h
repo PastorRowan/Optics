@@ -53,17 +53,21 @@ namespace languages {
 
         public:
 
-            static const char DEFAULT_NODE_STYLE;
-
-            LanguageHighlighter(
-                languages::LanguageConfig languageConfig
-            );
-
             LanguageHighlighter(const LanguageHighlighter&) = delete;
             LanguageHighlighter& operator=(const LanguageHighlighter&) = delete;
 
             LanguageHighlighter(LanguageHighlighter&&) noexcept = default;
             LanguageHighlighter& operator=(LanguageHighlighter&&) noexcept = default;
+
+            LanguageHighlighter(
+                languages::LanguageConfig languageConfig
+            );
+
+            static const char DEFAULT_NODE_STYLE;
+
+            static LanguageHighlighter getLanguageHighlighter(
+                const std::string& filePath
+            );
 
             TreeSitterLanguage getLanguage() const;
 

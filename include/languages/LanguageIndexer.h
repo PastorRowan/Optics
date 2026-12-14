@@ -1,6 +1,8 @@
+
 #pragma once
 
 #include "languages/LanguageConfig.h"
+#include "Tags.h"
 
 #include <tree_sitter/api.h>
 
@@ -11,6 +13,9 @@
 #include <unordered_map>
 #include <stdexcept>
 #include <vector>
+#include <algorithm>
+#include <cstdint>
+#include <utility>
 
 namespace languages {
 
@@ -43,6 +48,10 @@ namespace languages {
 
         public:
 
+            static LanguageIndexer getLanguageIndexer(
+                const std::string& filePath
+            );
+
             LanguageIndexer(
                 languages::LanguageConfig languageConfig
             );
@@ -55,8 +64,8 @@ namespace languages {
 
             TreeSitterLanguage getLanguage() const;
 
-            std::string getTags(
-
+            Tags getTags(
+                const std::string& sourceCode
             );
 
     };

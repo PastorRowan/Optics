@@ -42,10 +42,7 @@ CodeWorkspace::CodeWorkspace(int x, int y, int w, int h): Fl_Flex(x, y, w, h) {
         0,
         w,
         0,
-        Language(
-            DEFAULT_CPP_TS_LANGUAGE,
-            DEFAULT_CPP_LANGUAGE_CONFIG_JSON
-        )
+        ""
     );
     resizable(codeEditor);
 
