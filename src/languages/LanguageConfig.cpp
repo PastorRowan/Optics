@@ -22,9 +22,11 @@ languages::LanguageConfig::LanguageConfig(
 
     styleTable.reserve(styles.size());
 
-    for (const auto& [character, color] : styles) {
+    for (const auto& styleKeyValue : styles) {
+        const auto& styleKey = styleKeyValue.first;
+        const auto& styleColor = styleKeyValue.second;
         Fl_Text_Display::Style_Table_Entry style = {
-            .color = color,
+            .color = styleColor,
             .font = FL_COURIER,
             .size = 14
         };

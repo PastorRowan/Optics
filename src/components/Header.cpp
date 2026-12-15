@@ -35,7 +35,7 @@ Header::Header(int x, int y, int w, int h): Fl_Flex(x, y, w, h, Fl_Flex::HORIZON
             << TagsManager::tagsToString() << std::endl
         ;
         if (!projectFolder.empty()) {
-            TagsManager::registerProjectFolderWatcher(projectFolder);
+            TagsManager::watchProject(projectFolder);
         };
     }, this);
 

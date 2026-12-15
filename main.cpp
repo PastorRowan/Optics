@@ -1,7 +1,10 @@
 
 #include "MainWindow.h"
+#include "indexing/TagsManager.h"
 
 int main(int argc, char **argv) {
+
+    TagsManager::init();
 
     Fl::background(25, 25, 25);
 
@@ -15,6 +18,8 @@ int main(int argc, char **argv) {
     mainWindow->show(argc, argv);
 
     int result = Fl::run();
+
+    TagsManager::shutdown();
 
     delete mainWindow;
 

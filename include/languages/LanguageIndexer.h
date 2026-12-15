@@ -12,10 +12,6 @@
 #include <string>
 #include <unordered_map>
 #include <stdexcept>
-#include <vector>
-#include <algorithm>
-#include <cstdint>
-#include <utility>
 
 namespace languages {
 
